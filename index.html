@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>이도연 미니 클리닉 (즉시 해설) — 영핏 지나티처</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; background: #f0f4f4; color: #2d3436; min-height: 100vh; display: flex; justify-content: center; padding: 20px 14px; }
+  .wrap { width: 100%; max-width: 560px; }
+  .card { background: #fff; border-radius: 16px; padding: 26px 22px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); margin-bottom: 14px; }
+  h1 { font-size: 1.25rem; color: #2e7d6e; margin-bottom: 6px; }
+  .sub { font-size: 0.88rem; color: #778; margin-bottom: 18px; line-height: 1.5; }
+  input[type=text] { width: 100%; padding: 13px; font-size: 1.05rem; border: 1.5px solid #cdd; border-radius: 10px; }
+  .btn { display: block; width: 100%; margin-top: 14px; padding: 14px; font-size: 1.05rem; font-weight: bold; color: #fff; background: #2e7d6e; border: none; border-radius: 10px; cursor: pointer; }
+  .btn:disabled { background: #b8c4c2; cursor: default; }
+  .progress { font-size: 0.85rem; color: #789; margin-bottom: 10px; }
+  .bar { height: 6px; background: #e3ecea; border-radius: 3px; margin-bottom: 16px; overflow: hidden; }
+  .bar > div { height: 100%; background: #2e7d6e; border-radius: 3px; transition: width .25s; }
+  .qtext { font-size: 1.05rem; line-height: 1.6; margin-bottom: 16px; font-weight: bold; }
+  .qko { color: #2e7d6e; }
+  .choice { display: block; width: 100%; text-align: left; padding: 13px 14px; margin-bottom: 9px; font-size: 0.98rem; background: #f6f9f8; border: 1.5px solid #dde5e3; border-radius: 10px; cursor: pointer; line-height: 1.5; }
+  .choice:active { background: #e2efec; }
+  .choice.picked { background: #d9ede9; border-color: #2e7d6e; }
+  .num { color: #2e7d6e; font-weight: bold; margin-right: 6px; }
+  .score-big { font-size: 2rem; font-weight: bold; color: #2e7d6e; text-align: center; margin: 10px 0; }
+  .sec-score { text-align: center; font-size: 0.95rem; color: #556; margin-bottom: 4px; }
+  .why-card { border-left: 5px solid #e8a33d; background: #fdf8ef; border-radius: 10px; padding: 16px 15px; margin-bottom: 14px; }
+  .why-card h2 { font-size: 1rem; color: #b07514; margin-bottom: 10px; }
+  .why-row { font-size: 0.93rem; line-height: 1.65; margin-bottom: 8px; }
+  .why-label { display: inline-block; font-size: 0.78rem; font-weight: bold; color: #fff; background: #b8c4c2; border-radius: 6px; padding: 1px 8px; margin-right: 6px; }
+  .why-label.orange { background: #e8a33d; }
+  .why-label.green { background: #2e7d6e; }
+  .why-why { background: #fff; border-radius: 8px; padding: 12px 13px; font-size: 0.92rem; line-height: 1.65; margin-top: 10px; }
+  .why-why b { color: #2e7d6e; }
+  .wrote { color: #c0392b; }
+  .right-sent { color: #2e7d6e; font-weight: bold; }
+  .exp { background: #f6f9f8; border-left: 4px solid #2e7d6e; border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; font-size: 0.92rem; line-height: 1.6; }
+  .exp.wrong { border-left-color: #c0392b; }
+  .exp b { color: #2e7d6e; }
+  .exp .you { color: #c0392b; }
+  .sec-badge { display: inline-block; font-size: 0.78rem; font-weight: bold; color: #2e7d6e; background: #e2efec; border-radius: 6px; padding: 2px 9px; margin-bottom: 8px; }
+  .footer { text-align: center; font-size: 0.8rem; color: #9ab; margin: 10px 0 30px; }
+  .copy-box { background: #f6f9f8; border: 1.5px dashed #b8c4c2; border-radius: 10px; padding: 12px; font-size: 0.85rem; white-space: pre-wrap; margin-top: 14px; color: #556; }
+  .choice.correct { background: #d9ede9; border-color: #2e7d6e; font-weight: bold; }
+  .choice.incorrect { background: #fbe9e7; border-color: #c0392b; }
+  .choice:disabled { cursor: default; opacity: 1; color: inherit; }
+  .feedback { border-radius: 10px; padding: 14px 15px; margin-top: 4px; font-size: 0.93rem; line-height: 1.65; }
+  .feedback.good { background: #e2efec; border-left: 5px solid #2e7d6e; }
+  .feedback.bad { background: #fdf0ee; border-left: 5px solid #c0392b; }
+  .feedback b { color: #2e7d6e; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 시작 화면 -->
+  <div class="card" id="start-card">
+    <h1>이도연 미니 클리닉 🎯</h1>
+    <p class="sub">수업 확인용 · 즉시 해설 모드 (8/8)<br>
+    이번엔 <b>한 문제 풀 때마다 바로 정답과 해설</b>이 나와요.<br>해설을 꼭 읽고 [다음] 버튼을 눌러 주세요. 천천히!<br>
+    
+    · 어순 최종 격파 4코너 (14문제)<br>
+    · 해석 마지막 확인 1코너 (2문제)<br><br>
+    이름을 입력하면 시작 버튼이 켜져요.</p>
+    <input type="text" id="name-input" placeholder="이름을 입력하세요" maxlength="20" autocomplete="off">
+    <button class="btn" id="start-btn" disabled>시작하기</button>
+  </div>
+
+  <!-- 카드/문제 화면 -->
+  <div class="card hidden" id="quiz-card">
+    <div class="progress" id="progress"></div>
+    <div class="bar"><div id="bar-fill" style="width:0%"></div></div>
+    <div id="item-area"></div>
+  </div>
+
+  <!-- 결과 화면 -->
+  <div class="card hidden" id="result-card">
+    <h1>수고했어요, 도연! 🎉</h1>
+    <div class="score-big" id="score-line"></div>
+    <div class="sec-score" id="sec-score-1"></div>
+    <div class="sec-score" id="sec-score-2"></div>
+    <p class="sub" style="text-align:center;margin-top:12px">아래 버튼으로 결과를 복사해서<br>지나티처에게 카톡으로 보내 주세요! 💚</p>
+    <button class="btn" id="kakao-btn">📋 결과 복사하기 (카톡 전송용)</button>
+    <div class="copy-box hidden" id="copy-preview"></div>
+    <div style="margin-top:24px">
+      <p class="sub" style="margin-bottom:10px">📝 전체 해설 — 틀린 문제는 꼭 다시 읽어 보기!</p>
+      <div id="explanations"></div>
+    </div>
+  </div>
+
+  <div class="footer">영핏 지나티처 · 이도연 맞춤 오답 클리닉</div>
+</div>
+
+<script>
+"use strict";
+
+/* ══════ 결과 자동 전송 (영핏 공통) ══════ */
+var ENGFIT_SUBMIT_URL = "https://script.google.com/macros/s/AKfycbz5IC3cEtaBGW10qZhrjwtjdtGugmcmYb4ZTHS4k-1LOqTRYzW-LfoAPyFB_ShjAqNp/exec";
+
+async function engfitSubmit(r) {
+  var body = JSON.stringify(r);
+  try {
+    var res = await fetch(ENGFIT_SUBMIT_URL, { method: "POST", body: body });
+    var j = await res.json();
+    return j.ok === true;
+  } catch (e) {
+    try {
+      await fetch(ENGFIT_SUBMIT_URL, { method: "POST", mode: "no-cors", body: body });
+      return true;
+    } catch (e2) { return false; }
+  }
+}
+var _engfitSent = false;
+/* ══════ 코너 데이터: 고질 약점 초집중 (즉시 해설 모드) ══════ */
+var CORNERS = [
+
+{ sec: 1, title: "의문문 어순 최종 격파", card: {
+  ko: "이틀 동안 두 가지 패턴으로 헷갈렸어요. 오늘 여기서 끝내요!",
+  wrote: "① How can open we...? (can에 동사 붙임) ② How we can open...? (can이 주어 뒤로)",
+  right: "How can we open the door?",
+  why: "물음표가 있는 진짜 질문에서는 <b>can이 주어보다 앞</b>으로 나와요! 공식: <b>의문사 + can + 주어 + 동사원형</b> = '조·주·동'. can 바로 뒤는 무조건 <b>주어</b>(we, she, they...). 동사는 그다음! 이번엔 한 문제 풀 때마다 바로 정답을 확인하면서 리듬을 몸에 붙여요." },
+  qs: [
+  { q: "그녀는 어떻게 그 창문을 닫을 수 있을까?", ch: [
+    "How can she close the window?",
+    "How can close she the window?",
+    "How she can close the window?",
+    "How close can she the window?" ], a: 0,
+    exp: "<b>How + can(조) + she(주) + close(동)</b>? can 뒤엔 주어 she 먼저! 'can close'처럼 동사를 붙이거나, 'she can'처럼 can을 뒤로 보내면 안 돼요 — 물음표가 있으니까 can이 앞!" },
+  { q: "우리는 언제 그 영화를 볼 수 있을까?", ch: [
+    "When can we watch the movie?",
+    "When can watch we the movie?",
+    "When we can watch the movie?",
+    "When watch can we the movie?" ], a: 0,
+    exp: "<b>When + can + we + watch</b>? 'we can'은 평서문 순서예요 — 질문(물음표!)에서는 <b>can we</b>로 뒤집어요." },
+  { q: "그는 어디에서 자전거를 탈 수 있을까?", ch: [
+    "Where can he ride his bike?",
+    "Where can ride he his bike?",
+    "Where he can ride his bike?",
+    "Where ride can he his bike?" ], a: 0,
+    exp: "<b>Where + can + he + ride</b>? 조·주·동 리듬 그대로! can과 ride 사이에 주어 he가 꼭 들어가요." },
+  { q: "그들은 무엇을 지금 살 수 있을까?", ch: [
+    "What can they buy now?",
+    "What can buy they now?",
+    "What they can buy now?",
+    "What buy can they now?" ], a: 0,
+    exp: "<b>What + can + they + buy</b> + now? 벌써 네 문제째 — 조·주·동이 익숙해지고 있죠?" },
+  { q: "우리는 어떻게 학교에 갈 수 있을까?", ch: [
+    "How can we get to school?",
+    "How can get we to school?",
+    "How we can get to school?",
+    "How get can we to school?" ], a: 0,
+    exp: "<b>How + can + we + get</b> to school? 마지막 확인 완료! 이제 의문문은 '의문사 → can → 주어 → 동사원형' 자동으로 나와야 해요 💪" } ] },
+
+{ sec: 1, title: "for + 시간 최종 격파", card: {
+  ko: "두 번 다 'one minute for'처럼 for를 문장 끝에 혼자 뒀어요.",
+  wrote: "Shake the milk one minute for. (for가 혼자 뒤로!)",
+  right: "Shake the milk for one minute.",
+  why: "for는 <b>시간 앞에 붙는 짝꿍</b>이에요. <b>for one minute</b>(1분 동안)처럼 항상 시간 덩어리의 <b>맨 앞</b>! 이 덩어리가 통째로 문장 끝에 가요. for가 시간 뒤에 혼자 떨어지는 일은 절대 없어요. '~동안'이 보이면 → <b>for + 시간</b>부터 만들기!" },
+  qs: [
+  { q: "그 주스를 10초 동안 흔들어라.", ch: [
+    "Shake the juice for ten seconds.",
+    "Shake the juice ten seconds for.",
+    "Shake for the juice ten seconds.",
+    "Shake ten seconds the juice for." ], a: 0,
+    exp: "'10초 동안' = <b>for ten seconds</b> 먼저 만들고 → 문장 끝에! Shake the juice + <b>for ten seconds</b>." },
+  { q: "그 달걀을 5분 동안 삶아라.", ch: [
+    "Boil the eggs for five minutes.",
+    "Boil the eggs five minutes for.",
+    "Boil for the eggs five minutes.",
+    "Boil five minutes for the eggs." ], a: 0,
+    exp: "'5분 동안' = <b>for five minutes</b> 한 덩어리. Boil the eggs(동사+목적어) + for five minutes(시간 덩어리)!" },
+  { q: "우리는 한 시간 동안 축구를 했다.", ch: [
+    "We played soccer for an hour.",
+    "We played soccer an hour for.",
+    "We played for soccer an hour.",
+    "We for an hour played soccer." ], a: 0,
+    exp: "명령문이 아니어도 똑같아요! We played soccer + <b>for an hour</b>. for는 언제나 시간 앞에 딱!" } ] },
+
+{ sec: 1, title: "spend + 시간 + ~ing 최종 격파", card: {
+  ko: "~ing가 자꾸 시간보다 먼저 나오려고 해요 (spent playing games an hour ✗).",
+  wrote: "He spent playing games an hour. (~ing가 시간 앞으로!)",
+  right: "He spent an hour playing games.",
+  why: "순서를 번호로 외워요: <b>① spent → ② 시간 → ③ ~ing</b>. '얼마나(시간)'를 먼저 말하고, '무엇을 하며(~ing)'는 마지막! spent 바로 뒤엔 항상 <b>시간</b>이 와요. spent playing처럼 ~ing가 붙으면 ②번을 건너뛴 거예요." },
+  qs: [
+  { q: "그녀는 숙제를 하는 데 한 시간을 보냈다.", ch: [
+    "She spent an hour doing her homework.",
+    "She spent doing her homework an hour.",
+    "She doing spent an hour her homework.",
+    "She an hour spent doing her homework." ], a: 0,
+    exp: "<b>① spent ② an hour ③ doing her homework.</b> spent 바로 뒤는 시간! ~ing는 맨 마지막!" },
+  { q: "나는 책을 읽는 데 20분을 보냈다.", ch: [
+    "I spent twenty minutes reading a book.",
+    "I spent reading a book twenty minutes.",
+    "I reading spent twenty minutes a book.",
+    "I twenty minutes spent reading a book." ], a: 0,
+    exp: "<b>① spent ② twenty minutes ③ reading a book.</b> ①②③ 번호 순서만 기억하면 절대 안 틀려요!" },
+  { q: "그들은 눈사람을 만드는 데 오랜 시간을 보냈다.", ch: [
+    "They spent a long time making a snowman.",
+    "They spent making a snowman a long time.",
+    "They making spent a long time a snowman.",
+    "They a long time spent making a snowman." ], a: 0,
+    exp: "<b>① spent ② a long time ③ making a snowman.</b> 어제 원본 문제(observing apples)와 똑같은 구조 — 이제 완전 정복!" } ] },
+
+{ sec: 1, title: "more A than B 최종 격파", card: {
+  ko: "'많은 쪽'이 헷갈리고, more 뒤 어순도 흔들렸어요.",
+  wrote: "more ice than water (반대!) / There more water is (is 위치!)",
+  right: "There is more water than ice in the cup.",
+  why: "2단계로 풀어요. <b>1단계</b>: 우리말에서 '더 많은 쪽' 찾기 — 'A보다 B가 많다'면 <b>B가 많은 쪽</b>! <b>2단계</b>: <b>There is/are + more 많은쪽 + than 적은쪽</b>. be동사는 항상 There 바로 뒤, more는 많은 쪽 바로 앞!" },
+  qs: [
+  { q: "상자 안에는 사과보다 오렌지가 더 많다.", ch: [
+    "There are more oranges than apples in the box.",
+    "There are more apples than oranges in the box.",
+    "There more oranges are than apples in the box.",
+    "There are oranges more than apples in the box." ], a: 0,
+    exp: "'사과<b>보다</b> 오렌지가 많다' → 많은 쪽은 <b>오렌지</b>! There are + <b>more oranges</b> + than apples. '~보다' 붙은 쪽(사과)이 than 뒤로 가요." },
+  { q: "내 컵에는 우유보다 물이 더 많다.", ch: [
+    "There is more water than milk in my cup.",
+    "There is more milk than water in my cup.",
+    "There more water is than milk in my cup.",
+    "There is water more than milk in my cup." ], a: 0,
+    exp: "많은 쪽 = <b>물</b> → <b>more water</b> than milk. 그리고 is는 There 바로 뒤 고정석이에요!" },
+  { q: "도서관에는 만화책보다 소설책이 더 많다.", ch: [
+    "There are more novels than comic books in the library.",
+    "There are more comic books than novels in the library.",
+    "There more novels are than comic books in the library.",
+    "There is more novels than comic books in the library." ], a: 0,
+    exp: "많은 쪽 = <b>소설책</b> → more novels than comic books. novels가 복수니까 <b>are</b>까지 챙기면 만점!" } ] },
+
+{ sec: 2, title: "close·less 마지막 확인", card: {
+  ko: "카드에서 봤는데도 또 나온 두 단어 — 오늘로 끝!",
+  wrote: "close friends → '제일 친한'(✗) / less heavy → '더 무겁다'(✗)",
+  right: "close = 친한(제일 아님!) / less = 덜(more의 반대)",
+  why: "<b>close friends = 친한 친구</b>. '제일 친한'은 <b>best</b> friends — close에 '제일'은 없어요! <b>less = 덜</b> — more(더 ↑)의 반대(덜 ↓). less가 보이면 무조건 '덜'로 시작하세요." },
+  qs: [
+  { q: "Mina and I were close friends back then.<br>알맞은 해석은?", ch: [
+    "그 당시에 미나와 나는 친한 친구였다.",
+    "미나와 나는 그때 제일 친한 친구였다.",
+    "미나와 나는 가까운 곳에 살았다.",
+    "미나와 나는 지금 친한 친구이다." ], a: 0,
+    exp: "<b>close = 친한</b>(제일 X!), <b>back then = 그 당시에</b>, were = 과거. 세 포인트 모두 통과!" },
+  { q: "This box is less heavy than that one.<br>알맞은 해석은?", ch: [
+    "이 상자는 저것보다 덜 무겁다.",
+    "이 상자는 저것보다 더 무겁다.",
+    "이 상자는 저것만큼 무겁다.",
+    "이 상자는 전혀 무겁지 않다." ], a: 0,
+    exp: "<b>less heavy = 덜 무거운</b>. less ↓ = 덜! '더'는 more예요. 이제 less를 보면 자동으로 '덜'이 떠올라야 해요 🌟" } ] }
+];
+/* ══════ 진행 로직 ══════ */
+var SEC_NAMES = { 1: "어순 최종 격파", 2: "해석 마지막 확인" };
+var CIRCLED = ["①", "②", "③", "④"];
+
+function shuffled(arr) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+
+/* 코너 데이터를 카드+문제 순서의 리스트로 펼치기 (문제 보기는 회차마다 셔플) */
+var ITEMS = [];
+var TOTAL_Q = 0;
+(function build() {
+  var no = 0;
+  CORNERS.forEach(function (c, ci) {
+    ITEMS.push({ type: "card", sec: c.sec, title: c.title, corner: ci + 1, card: c.card });
+    c.qs.forEach(function (q) {
+      no++;
+      var answerText = q.ch[q.a];
+      ITEMS.push({
+        type: "q", no: no, sec: c.sec, title: c.title,
+        q: q.q, choices: shuffled(q.ch), answerText: answerText, exp: q.exp
+      });
+    });
+  });
+  TOTAL_Q = no;
+})();
+
+var studentName = "";
+var idx = 0;
+var startTime = 0;
+var answersLog = [];   // {no, ok, chosen, answer, sec}
+var lock = false;
+
+var $ = function (id) { return document.getElementById(id); };
+
+/* 시작 화면 */
+$("name-input").addEventListener("input", function () {
+  $("start-btn").disabled = this.value.trim().length === 0;
+});
+$("start-btn").addEventListener("click", function () {
+  studentName = $("name-input").value.trim();
+  if (!studentName) return;
+  startTime = Date.now();
+  $("start-card").classList.add("hidden");
+  $("quiz-card").classList.remove("hidden");
+  render();
+});
+
+function doneQ() { return answersLog.length; }
+
+function render() {
+  if (idx >= ITEMS.length) { showResult(); return; }
+  var it = ITEMS[idx];
+  $("progress").textContent = "문제 " + doneQ() + " / " + TOTAL_Q + " · " + SEC_NAMES[it.sec];
+  $("bar-fill").style.width = Math.round(doneQ() / TOTAL_Q * 100) + "%";
+  var area = $("item-area");
+  area.innerHTML = "";
+
+  if (it.type === "card") {
+    var d = document.createElement("div");
+    d.className = "why-card";
+    d.innerHTML =
+      '<span class="sec-badge">' + SEC_NAMES[it.sec] + " · 코너 " + it.corner + "</span>" +
+      "<h2>🔍 왜 틀렸을까? — " + it.title + "</h2>" +
+      '<div class="why-row"><span class="why-label">문제</span>' + it.card.ko + "</div>" +
+      '<div class="why-row"><span class="why-label orange">어제 고른 답</span><span class="wrote">' + it.card.wrote + "</span></div>" +
+      '<div class="why-row"><span class="why-label green">정답</span><span class="right-sent">' + it.card.right + "</span></div>" +
+      '<div class="why-why">💡 ' + it.card.why + "</div>";
+    area.appendChild(d);
+    var b = document.createElement("button");
+    b.className = "btn";
+    b.textContent = "이해했어요! 유사문제 풀기 →";
+    b.addEventListener("click", function () { idx++; render(); });
+    area.appendChild(b);
+  } else {
+    var qd = document.createElement("div");
+    qd.className = "qtext";
+    if (it.sec === 1) {
+      qd.innerHTML = "Q" + it.no + ". 다음 우리말을 영어로 바르게 배열한 것은?<br><span class=\"qko\">「" + it.q + "」</span>";
+    } else {
+      qd.innerHTML = "Q" + it.no + ". " + it.q;
+    }
+    area.appendChild(qd);
+    it.choices.forEach(function (ch, i) {
+      var btn = document.createElement("button");
+      btn.className = "choice";
+      btn.innerHTML = '<span class="num">' + CIRCLED[i] + "</span>" + ch;
+      btn.addEventListener("click", function () { pick(it, i, btn); });
+      area.appendChild(btn);
+    });
+  }
+  window.scrollTo(0, 0);
+}
+
+function pick(it, i, btn) {
+  if (lock) return;
+  lock = true;
+  var chosenText = it.choices[i];
+  var ok = chosenText === it.answerText;
+  answersLog.push({ no: it.no, ok: ok, chosen: chosenText, answer: it.answerText, sec: it.sec });
+  var area = $("item-area");
+  var btns = area.querySelectorAll(".choice");
+  for (var k = 0; k < btns.length; k++) {
+    btns[k].disabled = true;
+    if (it.choices[k] === it.answerText) btns[k].classList.add("correct");
+  }
+  if (!ok) btn.classList.add("incorrect");
+  var fb = document.createElement("div");
+  fb.className = "feedback " + (ok ? "good" : "bad");
+  fb.innerHTML = (ok ? "🎉 <b>정답!</b><br>" : "🤔 <b>아쉬워요!</b> 정답: <b>" + it.answerText + "</b><br>") + it.exp;
+  area.appendChild(fb);
+  var nb = document.createElement("button");
+  nb.className = "btn next-btn";
+  nb.textContent = "해설을 읽었어요! 다음 →";
+  nb.addEventListener("click", function () { lock = false; idx++; render(); });
+  area.appendChild(nb);
+  nb.scrollIntoView({ block: "end" });
+}
+
+/* 숫자키 1~4 + 카드에서 Enter */
+document.addEventListener("keydown", function (e) {
+  if ($("quiz-card").classList.contains("hidden")) return;
+  var it = ITEMS[idx];
+  if (!it) return;
+  if (it.type === "q" && e.key >= "1" && e.key <= "4") {
+    var i = parseInt(e.key, 10) - 1;
+    var btns = $("item-area").querySelectorAll(".choice");
+    if (btns[i]) btns[i].click();
+  } else if (e.key === "Enter") {
+    var b = $("item-area").querySelector(".next-btn") || (it.type === "card" ? $("item-area").querySelector(".btn") : null);
+    if (b) b.click();
+  }
+});
+
+/* ══════ 결과 화면 ══════ */
+function secScore(sec) {
+  var s = answersLog.filter(function (a) { return a.sec === sec; });
+  var ok = s.filter(function (a) { return a.ok; }).length;
+  return { ok: ok, total: s.length };
+}
+
+function buildKakaoText(score, wrong, durationSec) {
+  var s1 = secScore(1), s2 = secScore(2);
+  var m = Math.floor(durationSec / 60), s = durationSec % 60;
+  var lines = [
+    "[영핏 오답 클리닉 결과]",
+    "이름: " + studentName,
+    "퀴즈: 이도연 미니 클리닉 (즉시 해설) 8/8",
+    "점수: " + score + " / " + TOTAL_Q,
+    "- 어순 최종 격파: " + s1.ok + " / " + s1.total,
+    "- 해석 마지막 확인: " + s2.ok + " / " + s2.total,
+    "틀린 문제: " + (wrong.length ? wrong.join(", ") + "번" : "없음! 🎉"),
+    "걸린 시간: " + m + "분 " + s + "초"
+  ];
+  return lines.join("\n");
+}
+
+function showResult() {
+  $("quiz-card").classList.add("hidden");
+  $("result-card").classList.remove("hidden");
+  var score = answersLog.filter(function (a) { return a.ok; }).length;
+  var wrong = answersLog.filter(function (a) { return !a.ok; }).map(function (a) { return a.no; });
+  var durationSec = Math.round((Date.now() - startTime) / 1000);
+  var s1 = secScore(1), s2 = secScore(2);
+
+  $("score-line").textContent = score + " / " + TOTAL_Q;
+  $("sec-score-1").textContent = "어순 바로잡기 " + s1.ok + " / " + s1.total;
+  $("sec-score-2").textContent = "해석 클리닉 " + s2.ok + " / " + s2.total;
+
+  /* 해설 전체 공개 */
+  var ex = $("explanations");
+  ex.innerHTML = "";
+  answersLog.forEach(function (a) {
+    var it = null;
+    for (var k = 0; k < ITEMS.length; k++) {
+      if (ITEMS[k].type === "q" && ITEMS[k].no === a.no) { it = ITEMS[k]; break; }
+    }
+    var d = document.createElement("div");
+    d.className = "exp" + (a.ok ? "" : " wrong");
+    var head = a.ok ? "⭕ Q" + a.no : "❌ Q" + a.no;
+    d.innerHTML = "<b>" + head + " · " + it.title + "</b><br>" +
+      (a.ok ? "" : '내가 고른 답: <span class="you">' + a.chosen + "</span><br>") +
+      "정답: <b>" + a.answer + "</b><br>" + it.exp;
+    ex.appendChild(d);
+  });
+
+  /* 카톡 복사 */
+  var kakaoText = buildKakaoText(score, wrong, durationSec);
+  $("kakao-btn").addEventListener("click", function () {
+    var self = this;
+    function done() {
+      self.textContent = "✓ 복사 완료! 카톡에 붙여넣어 주세요";
+      var p = $("copy-preview");
+      p.textContent = kakaoText;
+      p.classList.remove("hidden");
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(kakaoText).then(done, function () { fallbackCopy(kakaoText); done(); });
+    } else { fallbackCopy(kakaoText); done(); }
+  });
+
+  /* 구글시트 자동 전송 (화면 표시 없음) */
+  if (!_engfitSent) {
+    _engfitSent = true;
+    engfitSubmit({
+      quizId: "clinic-doyeon-0808b",
+      quizTitle: "이도연 미니 클리닉 (즉시 해설) 8/8",
+      student: studentName,
+      score: score,
+      total: TOTAL_Q,
+      wrong: wrong,
+      durationSec: durationSec,
+      detail: answersLog.map(function (a) { return { no: a.no, ok: a.ok, chosen: a.chosen, answer: a.answer }; })
+    });
+  }
+}
+
+function fallbackCopy(text) {
+  var ta = document.createElement("textarea");
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); } catch (e) {}
+  document.body.removeChild(ta);
+}
+</script>
+</body>
+</html>
